@@ -22,22 +22,23 @@ async function openEditForm(lectureId) {
 }
 
 async function updateLecture(lectureId) {
-    const formData = new FormData(document.getElementById('editForm'));
-    const title = formData.get('editTitle');
-    const description = formData.get('editDescription');
-    const pdf_lec = formData.get('editPdfLec');
+    const form = document.getElementById('editForm');
+    if (!form) return;
+    const title = form.editTitle?.value ?? form.querySelector('[name="editTitle"]')?.value;
+    const description = form.editDescription?.value ?? form.querySelector('[name="editDescription"]')?.value;
+    const fileInput = form.editPdfLec || form.querySelector('[name="editPdfLec"]');
+    const file = fileInput?.files?.[0];
+
+    const updateData = new FormData();
+    updateData.append('title', title || '');
+    updateData.append('description', description || '');
+    if (file) updateData.append('pdf_lec', file);
 
     try {
-        // تحديث البيانات في PocketBase
-        await pb.collection('Lectures').update(lectureId, {
-            title,
-            description,
-            pdf_lec,
-        });
-
+        await pb.collection('Lectures').update(lectureId, updateData);
         alert('تم تعديل المحاضرة بنجاح!');
-        fetchLectures(); // تحديث قائمة المحاضرات
-        closeEditForm(); // إغلاق نموذج التعديل
+        if (typeof fetchLectures === 'function') fetchLectures();
+        closeEditForm();
     } catch (error) {
         console.error('فشل في تعديل المحاضرة:', error);
         alert('حدث خطأ أثناء تعديل المحاضرة.');

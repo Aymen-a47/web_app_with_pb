@@ -1,8 +1,8 @@
 // تهيئة PocketBase
-const pb = new PocketBase('http://localhost:8090'); // الاتصال بالنسخة المحلية
-const loginForm = document.getElementById('loginForm'); // النموذج الخاص بتسجيل الدخول
+const pb = new PocketBase('http://localhost:8090');
+const loginForm = document.getElementById('loginForm');
 
-// التعامل مع تسجيل الدخول
+if (loginForm) {
 loginForm.addEventListener('submit', async function (event) {
     event.preventDefault();
 
@@ -13,18 +13,16 @@ loginForm.addEventListener('submit', async function (event) {
     try {
         // البحث عن الأستاذ باستخدام البريد الإلكتروني في جدول Professors
         const records = await pb.collection('Professors').getFullList(200, {
-            filter: `email="${email}"`, // تصفية النتائج بناءً على البريد الإلكتروني
+            filter: `Prof_Email="${email}"`,
         });
 
-        // إذا لم يتم العثور على أي سجلات
         if (records.length === 0) {
-            alert('البريد الإلكتروني غير موجود.'); // عرض رسالة خطأ باستخدام alert
+            alert('البريد الإلكتروني غير موجود.');
             return;
         }
 
-        // تحقق من كلمة المرور
         const professor = records[0];
-        if (professor.password === password) {
+        if (professor.Prof_Password === password) {
             console.log('تم تسجيل الدخول بنجاح:', professor);
 
             // توليد التوكن وتخزينه في الكوكيز
@@ -38,21 +36,18 @@ loginForm.addEventListener('submit', async function (event) {
         }
     } catch (error) {
         console.error('فشل تسجيل الدخول:', error);
-        alert('حدث خطأ أثناء تسجيل الدخول. الرجاء المحاولة مرة أخرى.'); // عرض رسالة خطأ باستخدام alert
+        alert('حدث خطأ أثناء تسجيل الدخول. الرجاء المحاولة مرة أخرى.');
     }
 });
+}
 
-// دالة لتوليد التوكن (مثال بسيط)
 function generateToken(professor) {
-    // إنشاء بيانات التوكن
     const tokenData = {
-        id: professor.id, // معرف الأستاذ
-        name: professor.name, // اسم الأستاذ
-        email: professor.email, // البريد الإلكتروني
-        positon: 'teacher', // المنصب
-        Subject: professor.subject, // المادة الدراسية
+        id: professor.id,
+        name: professor.Prof_Name || professor.Prof_Email || '',
+        email: professor.Prof_Email || '',
+        positon: 'teacher',
+        Subject: professor.Subject || professor.subject || ''
     };
-
-    // تحويل البيانات إلى نص مشفر باستخدام base64
     return btoa(JSON.stringify(tokenData));
 }

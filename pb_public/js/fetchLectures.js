@@ -1,5 +1,6 @@
 async function fetchLectures() {
-    const lecturesList = document.getElementById('lecturesList');
+    const lecturesList = document.getElementById('lecturesList') || document.getElementById('lectureList');
+    if (!lecturesList) return;
     lecturesList.innerHTML = ''; // مسح القائمة الحالية
 
     try {
@@ -11,18 +12,26 @@ async function fetchLectures() {
 
         const prof_id = userData.id;
 
-        // جلب المحاضرات الخاصة بالمستخدم الحالي
+        // جلب المحاضرات الخاصة بالمستخدم الحالي (PocketBase يرجع أسماء الحقول كما في المخطط)
         const records = await pb.collection('Lectures').getFullList({
-            filter: `prof_id = '${prof_id}'`, // تصفية حسب المستخدم الحالي
-            sort: '-created', // ترتيب حسب التاريخ (الأحدث أولاً)
+            filter: `Prof_id = '${prof_id}'`,
+            sort: '-created',
         });
 
         // عرض البيانات في القائمة
         records.forEach((lecture) => {
             const li = document.createElement('li');
+            const title = lecture.title || '';
+            const desc = lecture.description || '';
+            const pdfUrl = lecture.pdf_lec
+                ? pb.files.getUrl(lecture, lecture.pdf_lec)
+                : '';
+            const pdfButton = pdfUrl
+                ? `<button onclick="viewPdf('${pdfUrl}')">عرض المحاضرة</button>`
+                : '<span>لا يوجد ملف</span>';
             li.innerHTML = `
-                <strong>${lecture.title}</strong> - ${lecture.description}
-                <button onclick="viewPdf('${pb.files.getUrl(lecture, lecture.pdf_lec)}')">عرض المحاضرة</button>
+                <strong>${escapeHtml(title)}</strong> - ${escapeHtml(desc)}
+                ${pdfButton}
                 <button onclick="openEditForm('${lecture.id}')">تعديل المحاضرة</button>
                 <button onclick="deleteLecture('${lecture.id}')">حذف المحاضرة</button>
             `;
@@ -34,6 +43,13 @@ async function fetchLectures() {
     }
 }
 
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
 function viewPdf(pdfUrl) {
-    document.getElementById('pdfFrame').src = pdfUrl; // عرض الملف في iframe
+    const viewer = document.getElementById('pdfFrame') || document.getElementById('pdfViewer');
+    if (viewer) viewer.src = pdfUrl;
 }
