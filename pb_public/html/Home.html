@@ -1,204 +1,419 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Home</title>
 
-    <!-- خط -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&family=Changa:wght@200..800&display=swap"
-      rel="stylesheet"
-    />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartEdu — منصتك التعليمية الذكية</title>
+  <meta name="description" content="منصة SmartEdu التعليمية الذكية - تعلم أسرع وأسهل مع الذكاء الاصطناعي" />
 
-    <link rel="stylesheet" href="/pb_public/css/Home.css" />
-    <style>
-      .user-logged-in {
-    display: flex;
-    align-items: center;
-    background-color: rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 0 12px;
-    transition: all 0.3s ease;
-}
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
 
-.user-logged-in:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-.user-logged-in a {
-    color: white;
-    text-decoration: none;
-    padding: 8px 12px;
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
+  <!-- Styles -->
+  <link rel="stylesheet" href="/pb_public/css/global.css" />
+  <link rel="stylesheet" href="/pb_public/css/Home.css" />
+</head>
 
-.user-logged-in a:hover {
-    color: #f0f0f0;
-}
-    </style>
-  </head>
-  <body>
-    <header>
-      <div class="logo">TUTERLY</div>
-      <nav>
+<body>
+
+  <!-- ─── Navbar ─── -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#" class="navbar-brand">
+        <i class="fas fa-graduation-cap"></i>
+        <span>Smart<span class="brand-accent">Edu</span></span>
+      </a>
+      <nav class="navbar-nav">
         <ul>
-          <li><a href="#slider">الصفحة الرئيسية</a></li>
-          <li><a href="#departments">الأقسام</a></li>
-          <li><a href="#about-us">من نحن</a></li>
+          <li><a href="#hero" class="nav-link active"><i class="fas fa-home"></i> الرئيسية</a></li>
+          <li><a href="#departments" class="nav-link"><i class="fas fa-layer-group"></i> الأقسام</a></li>
+          <li><a href="#features" class="nav-link"><i class="fas fa-star"></i> المميزات</a></li>
+          <li><a href="#testimonials" class="nav-link"><i class="fas fa-comments"></i> آراء الطلاب</a></li>
+          <li><a href="#about" class="nav-link"><i class="fas fa-info-circle"></i> من نحن</a></li>
         </ul>
       </nav>
-      <div class="log-in"><a href="LogInAsStudent.html">التسجيل</a></div>
-    </header>
-
-    <!-- slider  -->
-
-    <section>
-      <!-- Full-screen slider -->
-      <div class="slider" id="slider">
-        <div class="slides">
-          <div
-            class="slide active"
-            style="background-image: url('../img/img2_slider.jpg')"
-          ></div>
-          <div
-            class="slide"
-            style="background-image: url('../img/img3_slider.jpg')"
-          ></div>
-          <div
-            class="slide"
-            style="background-image: url('../img/img1_slider.jpg')"
-          ></div>
+      <div class="navbar-actions">
+        <div class="log-in">
+          <a href="LogInAsStudent.html" class="btn btn-outline">
+            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+          </a>
         </div>
       </div>
-    </section>
-
-    <!-- لماذا تستخدم موقعنا  -->
-    <div>
-      <hr class="line" />
-      <h1 class="text-lable">لماذا تستخدم موقعنا</h1>
+      <button class="mobile-toggle" id="mobileToggle" aria-label="القائمة">
+        <span></span><span></span><span></span>
+      </button>
     </div>
+  </header>
 
-    <div class="card-contaner">
-      <div class="card">
-        <h2>تجربة سهلة وسريعة</h2>
-        <p>تجربة مستخدم سلسة وسرعة استجابة عالية لتوفير أفضل أداء ممكن.</p>
-      </div>
-      <div class="card">
-        <h2>موثوقيةوأمان تـــام</h2>
-        <p>نحن نضمن لك الجودة، الدقة، وحماية بياناتك بأحدث التقنيات.</p>
-      </div>
-      <div class="card">
-        <h2>مزايا فريدة ومبتكرة</h2>
-        <p>خدمات مبتكرة، أدوات ذكية ودعم مستمر لتلبية احتياجاتك.</p>
-      </div>
+  <!-- ─── Hero Section ─── -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="hero-gradient"></div>
+      <div class="hero-particles" id="heroParticles"></div>
+      <div class="hero-blob hero-blob-1"></div>
+      <div class="hero-blob hero-blob-2"></div>
+      <div class="hero-blob hero-blob-3"></div>
     </div>
-
-    <!-- الاقسام -->
-
-    <div>
-      <hr class="line" />
-      <h1 class="text-lable">أختــر القـسم</h1>
-    </div>
-
-    <div class="departments" id="departments">
-      <div class="section" id="section1">
-        <div class="sub-section">
-          <h2>قسم البرمجيات</h2>
-          <h4>المرحلة</h4>
-        </div>
-        <div class="temp">
-          <a href="departments_to_materials/sw-stage4.html">الرابعة</a>
-          <a href="departments_to_materials/sw-stage3.html">الثالثة</a>
-          <a href="departments_to_materials/sw-stage2.html">الثانية</a>
-          <a href="departments_to_materials/sw-stage1.html">الاولى</a>
-        </div>
+    <div class="hero-content">
+      <div class="hero-badge animate-on-scroll">
+        <i class="fas fa-rocket"></i>
+        <span>منصة تعليمية ذكية بالذكاء الاصطناعي</span>
       </div>
-      <div class="section" id="section2">
-        <div class="sub-section">
-          <h2>قسم الشبكات</h2>
-          <h4>المرحلة</h4>
-        </div>
-        <div class="temp">
-          <a href="">الرابعة</a> <a href="">الثالثة</a> <a href="">الثانية</a>
-          <a href="">الاولى</a>
-        </div>
-      </div>
-      <div class="section" id="section3">
-        <div class="sub-section">
-          <h2>قسم الأمنية</h2>
-          <h4>المرحلة</h4>
-        </div>
-        <div class="temp">
-          <a href="">الرابعة</a> <a href="">الثالثة</a> <a href="">الثانية</a>
-          <a href="">الاولى</a>
-        </div>
-      </div>
-    </div>
-
-    <!-- بعض تعليقات طلابنا -->
-
-    <div>
-      <hr class="line" />
-      <h1 class="text-lable">بعض تعليقات طلابنا</h1>
-    </div>
-    <div class="card-contaner-comment">
-      <div class="comment-card">
-     
-        <h2>سارة محمد</h2>
-        <p>الموقع سهل الاستخدام ويوفر كل ما أحتاجه، شكرًا لكم!</p>
-      </div>
-      <div class="comment-card">
-
-        <h2>خالد عبدالله</h2>
-        <p>تجربة رائعة، التصميم أنيق والخدمة سريعة.</p>
-      </div>
-      <div class="comment-card">
-        <h2>نورا أحمد</h2>
-        <p>أعجبني التنظيم والمحتوى المفيد، أوصي به الجميع.</p>
-      </div>
-    
-      <div class="comment-card">
-        <h2>فيصل راشد</h2>
-        <p>الموقع ممتاز ولكن أتمنى إضافة المزيد من الخصائص قريبًا.</p>
-      </div>
-      <div class="comment-card">
-        <h2>لينا وليد</h2>
-        <p>دعم العملاء ممتاز، قاموا بحل مشكلتي بسرعة.</p>
-      </div>
-      <div class="comment-card">
-        <h2>يوسف ناصر</h2>
-        <p>أستخدمه يوميًا وهو أصبح جزءًا أساسيًا من دراستي.</p>
-      </div>
-    </div>
-
-    <!-- من نحن  -->
-
-    <div>
-      <hr class="line" />
-      <h1 class="text-lable">من نحن !</h1>
-    </div>
-
-    <div class="about-us" id="about-us">
-      <p>
-        نحن مجموعة من الطلاب الطموحين الذين يؤمنون بأن التعلم يمكن أن يكون أسرع
-        وأسهل. أنشأنا هذه المنصة التعليمية باستخدام الذكاء الصناعي لمساعدة
-        الطلاب والباحثين على تلخيص ملفات PDF بدقة وسرعة، مما يوفر الوقت ويسهل
-        استيعاب المعلومات.
+      <h1 class="hero-title animate-on-scroll">
+        تعلّم بـ<span class="gradient-text">ذكاء</span><br />
+        وحقق <span class="gradient-text">التفوق</span>
+      </h1>
+      <p class="hero-subtitle animate-on-scroll">
+        اكتشف تجربة تعليمية فريدة مع تلخيص المحاضرات بالذكاء الاصطناعي، وتصفح مواردك الدراسية بسهولة وسرعة.
       </p>
+      <div class="hero-actions animate-on-scroll">
+        <a href="#departments" class="btn btn-primary btn-lg">
+          <i class="fas fa-arrow-left"></i> ابدأ التعلم الآن
+        </a>
+        <a href="#about" class="btn btn-glass btn-lg">
+          <i class="fas fa-play-circle"></i> اعرف المزيد
+        </a>
+      </div>
+      <div class="hero-stats animate-on-scroll">
+        <div class="stat-item">
+          <div class="stat-number" data-count="3">3</div>
+          <div class="stat-label">أقسام أكاديمية</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="100">100+</div>
+          <div class="stat-label">محاضرة متاحة</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-number">AI</div>
+          <div class="stat-label">مساعد ذكي</div>
+        </div>
+      </div>
     </div>
+    <div class="hero-scroll-indicator">
+      <div class="scroll-mouse">
+        <div class="scroll-wheel"></div>
+      </div>
+      <span>اسحب للأسفل</span>
+    </div>
+  </section>
 
-    <!-- footer  -->
+  <!-- ─── Features Section ─── -->
+  <section class="features-section" id="features">
+    <div class="container-fluid">
+      <div class="section-heading animate-on-scroll">
+        <div class="divider"></div>
+        <h2>لماذا SmartEdu؟</h2>
+        <p>نقدم لك أدوات تعليمية متطورة تجعل دراستك أسهل وأكثر فعالية</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card animate-on-scroll animate-delay-1">
+          <div class="feature-icon-wrap" style="--accent: #6366f1;">
+            <i class="fas fa-bolt"></i>
+          </div>
+          <h3>تجربة سهلة وسريعة</h3>
+          <p>تجربة مستخدم سلسة وسرعة استجابة عالية لتوفير أفضل أداء ممكن، مع تصميم عصري يناسب جميع الأجهزة.</p>
+        </div>
+        <div class="feature-card animate-on-scroll animate-delay-2">
+          <div class="feature-icon-wrap" style="--accent: #06b6d4;">
+            <i class="fas fa-shield-halved"></i>
+          </div>
+          <h3>موثوقية وأمان تام</h3>
+          <p>نحن نضمن لك الجودة، الدقة، وحماية بياناتك بأحدث تقنيات التشفير والأمان السيبراني.</p>
+        </div>
+        <div class="feature-card animate-on-scroll animate-delay-3">
+          <div class="feature-icon-wrap" style="--accent: #8b5cf6;">
+            <i class="fas fa-brain"></i>
+          </div>
+          <h3>ذكاء اصطناعي متقدم</h3>
+          <p>مساعد ذكي يلخص محاضراتك ويجيب على أسئلتك فوراً مع دعم ملفات PDF بتقنيات AI المتطورة.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <footer>
-      <p>حقوق النشر © 2025 فريقنا. جميع الحقوق محفوظة</p>
-    </footer>
+  <!-- ─── Departments Section ─── -->
+  <section class="departments-section" id="departments">
+    <div class="container-fluid">
+      <div class="section-heading animate-on-scroll">
+        <div class="divider"></div>
+        <h2>اختر قسمك الأكاديمي</h2>
+        <p>تصفح الأقسام المتاحة واختر المرحلة الدراسية للوصول إلى محاضراتك</p>
+      </div>
+      <div class="departments-grid">
+        <!-- قسم البرمجيات -->
+        <div class="dept-card animate-on-scroll animate-delay-1">
+          <div class="dept-card-bg" style="--dept-color: #6366f1;"></div>
+          <div class="dept-icon">
+            <i class="fas fa-code"></i>
+          </div>
+          <h3>قسم البرمجيات</h3>
+          <p>هندسة البرمجيات وتطوير التطبيقات</p>
+          <div class="dept-stages">
+            <span class="dept-stage-label"><i class="fas fa-layer-group"></i> المراحل الدراسية</span>
+            <div class="dept-stage-links">
+              <a href="departments_to_materials/sw-stage1.html" class="stage-link">الأولى</a>
+              <a href="departments_to_materials/sw-stage2.html" class="stage-link">الثانية</a>
+              <a href="departments_to_materials/sw-stage3.html" class="stage-link">الثالثة</a>
+              <a href="departments_to_materials/sw-stage4.html" class="stage-link">الرابعة</a>
+            </div>
+          </div>
+        </div>
+        <!-- قسم الشبكات -->
+        <div class="dept-card animate-on-scroll animate-delay-2">
+          <div class="dept-card-bg" style="--dept-color: #06b6d4;"></div>
+          <div class="dept-icon">
+            <i class="fas fa-network-wired"></i>
+          </div>
+          <h3>قسم الشبكات</h3>
+          <p>هندسة الشبكات والاتصالات</p>
+          <div class="dept-stages">
+            <span class="dept-stage-label"><i class="fas fa-layer-group"></i> المراحل الدراسية</span>
+            <div class="dept-stage-links">
+              <a href="#" class="stage-link">الأولى</a>
+              <a href="#" class="stage-link">الثانية</a>
+              <a href="#" class="stage-link">الثالثة</a>
+              <a href="#" class="stage-link">الرابعة</a>
+            </div>
+          </div>
+        </div>
+        <!-- قسم الأمنية -->
+        <div class="dept-card animate-on-scroll animate-delay-3">
+          <div class="dept-card-bg" style="--dept-color: #8b5cf6;"></div>
+          <div class="dept-icon">
+            <i class="fas fa-user-shield"></i>
+          </div>
+          <h3>قسم الأمنية</h3>
+          <p>الأمن السيبراني وحماية المعلومات</p>
+          <div class="dept-stages">
+            <span class="dept-stage-label"><i class="fas fa-layer-group"></i> المراحل الدراسية</span>
+            <div class="dept-stage-links">
+              <a href="#" class="stage-link">الأولى</a>
+              <a href="#" class="stage-link">الثانية</a>
+              <a href="#" class="stage-link">الثالثة</a>
+              <a href="#" class="stage-link">الرابعة</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <script src="../js/Home.js"></script>
-    <script src="../js/ChackTokenStd.js"></script>
+  <!-- ─── Testimonials ─── -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="container-fluid">
+      <div class="section-heading animate-on-scroll">
+        <div class="divider"></div>
+        <h2>ماذا يقول طلابنا</h2>
+        <p>آراء حقيقية من طلاب استفادوا من منصتنا التعليمية</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card animate-on-scroll animate-delay-1">
+          <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+          <div class="testimonial-stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+              class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p>الموقع سهل الاستخدام ويوفر كل ما أحتاجه من محاضرات وملخصات، شكرًا لكم!</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="--bg: #6366f1;">س</div>
+            <div>
+              <h4>سارة محمد</h4>
+              <span>طالبة - قسم البرمجيات</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card animate-on-scroll animate-delay-2">
+          <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+          <div class="testimonial-stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+              class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p>تجربة رائعة، التصميم أنيق والخدمة سريعة. المساعد الذكي ساعدني كثيراً في فهم المحاضرات.</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="--bg: #06b6d4;">خ</div>
+            <div>
+              <h4>خالد عبدالله</h4>
+              <span>طالب - قسم الشبكات</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card animate-on-scroll animate-delay-3">
+          <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+          <div class="testimonial-stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+              class="fas fa-star"></i><i class="fas fa-star-half-stroke"></i>
+          </div>
+          <p>أعجبني التنظيم والمحتوى المفيد، أوصي به الجميع. أصبح جزءاً أساسياً من دراستي اليومية.</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="--bg: #8b5cf6;">ن</div>
+            <div>
+              <h4>نورا أحمد</h4>
+              <span>طالبة - قسم الأمنية</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card animate-on-scroll animate-delay-1">
+          <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+          <div class="testimonial-stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+              class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p>الموقع ممتاز! خاصية تلخيص PDF بالذكاء الاصطناعي وفرت علي الكثير من الوقت في المراجعة.</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="--bg: #f59e0b;">ف</div>
+            <div>
+              <h4>فيصل راشد</h4>
+              <span>طالب - قسم البرمجيات</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card animate-on-scroll animate-delay-2">
+          <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+          <div class="testimonial-stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+              class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p>دعم العملاء ممتاز، قاموا بحل مشكلتي بسرعة. واجهة الموقع بديهية جداً وسهلة التصفح.</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="--bg: #10b981;">ل</div>
+            <div>
+              <h4>لينا وليد</h4>
+              <span>طالبة - قسم الشبكات</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card animate-on-scroll animate-delay-3">
+          <div class="testimonial-quote"><i class="fas fa-quote-right"></i></div>
+          <div class="testimonial-stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+              class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p>أستخدمه يوميًا وهو أصبح جزءًا أساسيًا من دراستي. التلخيصات دقيقة ومفيدة جداً!</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" style="--bg: #ec4899;">ي</div>
+            <div>
+              <h4>يوسف ناصر</h4>
+              <span>طالب - قسم الأمنية</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  </body>
+  <!-- ─── About Section ─── -->
+  <section class="about-section" id="about">
+    <div class="container-fluid">
+      <div class="about-content animate-on-scroll">
+        <div class="about-text">
+          <div class="section-heading" style="text-align: right; margin-bottom: 30px;">
+            <div class="divider" style="margin: 0 0 16px;"></div>
+            <h2>من نحن</h2>
+          </div>
+          <p>
+            نحن مجموعة من الطلاب الطموحين الذين يؤمنون بأن التعلم يمكن أن يكون أسرع وأسهل. أنشأنا هذه المنصة التعليمية
+            باستخدام الذكاء الاصطناعي لمساعدة الطلاب والباحثين على تلخيص ملفات PDF بدقة وسرعة، مما يوفر الوقت ويسهل
+            استيعاب المعلومات.
+          </p>
+          <div class="about-features">
+            <div class="about-feature-item">
+              <i class="fas fa-check-circle"></i>
+              <span>تلخيص ذكي بالذكاء الاصطناعي</span>
+            </div>
+            <div class="about-feature-item">
+              <i class="fas fa-check-circle"></i>
+              <span>دعم متواصل للطلاب</span>
+            </div>
+            <div class="about-feature-item">
+              <i class="fas fa-check-circle"></i>
+              <span>محتوى محدث باستمرار</span>
+            </div>
+            <div class="about-feature-item">
+              <i class="fas fa-check-circle"></i>
+              <span>واجهة سهلة الاستخدام</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual">
+          <div class="about-card-stack">
+            <div class="about-card-item" style="--rotation: -5deg;">
+              <i class="fas fa-robot"></i>
+              <span>AI مساعد</span>
+            </div>
+            <div class="about-card-item" style="--rotation: 3deg;">
+              <i class="fas fa-file-pdf"></i>
+              <span>تلخيص PDF</span>
+            </div>
+            <div class="about-card-item" style="--rotation: -2deg;">
+              <i class="fas fa-graduation-cap"></i>
+              <span>تعلم ذكي</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Footer ─── -->
+  <footer class="main-footer">
+    <div class="footer-wave">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none">
+        <path d="M0,40 C480,100 960,0 1440,40 L1440,100 L0,100 Z" fill="currentColor" />
+      </svg>
+    </div>
+    <div class="footer-content">
+      <div class="container-fluid">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logo">
+              <i class="fas fa-graduation-cap"></i>
+              <span>Smart<span class="brand-accent">Edu</span></span>
+            </div>
+            <p>منصتك التعليمية الذكية لمستقبل أفضل</p>
+            <div class="footer-social">
+              <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+              <a href="#" aria-label="Telegram"><i class="fab fa-telegram"></i></a>
+              <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+              <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+          <div class="footer-links">
+            <h4>روابط سريعة</h4>
+            <ul>
+              <li><a href="#hero">الرئيسية</a></li>
+              <li><a href="#departments">الأقسام</a></li>
+              <li><a href="#features">المميزات</a></li>
+              <li><a href="#about">من نحن</a></li>
+            </ul>
+          </div>
+          <div class="footer-links">
+            <h4>الأقسام</h4>
+            <ul>
+              <li><a href="departments_to_materials/sw-stage1.html">قسم البرمجيات</a></li>
+              <li><a href="#">قسم الشبكات</a></li>
+              <li><a href="#">قسم الأمنية</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>حقوق النشر © 2025 SmartEdu. جميع الحقوق محفوظة ❤️</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/Home.js"></script>
+  <script src="../js/ChackTokenStd.js"></script>
+</body>
+
 </html>

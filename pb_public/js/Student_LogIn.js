@@ -1,3 +1,4 @@
+
 // تهيئة PocketBase
 const pb = new PocketBase('http://localhost:8090'); // الاتصال بالنسخة المحلية
 const loginForm = document.getElementById('loginForm'); // النموذج الخاص بتسجيل الدخول
@@ -28,8 +29,13 @@ loginForm.addEventListener('submit', async function (event) {
 
             // توليد التوكن وتخزينه في الكوكيز
             const token = generateToken(student); // توليد التوكن
-            document.cookie = `auth_token=${token}; path=/; max-age=3600;` // تخزين التوكن في الكوكيز لمدة ساعة
+            
+            // تخزين التوكن في الكوكيز لمدة يوم كامل (86400 ثانية)
+            document.cookie = `auth_token=${token}; path=/; max-age=86400; SameSite=Strict`;
 
+            // عرض رسالة نجاح قبل التوجيه
+            alert('تم تسجيل الدخول بنجاح! سيتم توجيهك للصفحة الرئيسية.');
+            
             // توجيه المستخدم إلى الصفحة الرئيسية
             window.location.href = 'Home.html';
         } else {
@@ -49,7 +55,9 @@ function generateToken(student) {
         name: student.name, 
         email: student.email, 
         stage: student.stage, 
-        deparment: student.deparment, 
+        department: student.deparment, // تصحيح الإملاء من "deparment" إلى "department"
+        // إضافة وقت انتهاء الصلاحية
+        exp: Math.floor(Date.now() / 1000) + 86400 // صالح لمدة يوم واحد
     };
 
     // تحويل البيانات إلى نص مشفر باستخدام base64
