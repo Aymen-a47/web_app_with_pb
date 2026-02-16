@@ -18,16 +18,21 @@ async function fetchLectures() {
         });
 
         // عرض البيانات في القائمة
-        records.forEach((lecture) => {
+        for (const lecture of records) {
             const li = document.createElement('li');
             li.innerHTML = `
-                <strong>${lecture.title}</strong> - ${lecture.description}
-                <button onclick="viewPdf('${pb.files.getUrl(lecture, lecture.pdf_lec)}')">عرض المحاضرة</button>
-                <button onclick="openEditForm('${lecture.id}')">تعديل المحاضرة</button>
-                <button onclick="deleteLecture('${lecture.id}')">حذف المحاضرة</button>
+                <div>
+                    <strong>${lecture.title}</strong> - ${lecture.description}
+                    ${attachmentsHtml}
+                </div>
+                <div class="lecture-actions">
+                    <button onclick="viewPdf('${pb.files.getUrl(lecture, lecture.pdf_lec)}')">عرض المحاضرة</button>
+                    <button onclick="openEditForm('${lecture.id}')">تعديل المحاضرة</button>
+                    <button onclick="deleteLecture('${lecture.id}')">حذف المحاضرة</button>
+                </div>
             `;
             lecturesList.appendChild(li);
-        });
+        }
     } catch (error) {
         console.error('فشل في جلب المحاضرات:', error);
         lecturesList.innerHTML = '<li>حدث خطأ أثناء جلب المحاضرات.</li>';

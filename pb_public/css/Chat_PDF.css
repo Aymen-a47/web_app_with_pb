@@ -161,8 +161,18 @@ body {
     cursor: pointer;
 }
 
-#send-btn:hover {
+#send-btn:hover, #download-btn:hover {
     background-color: #0056b3;
     transform: scale(1.01);
     transition: 0.8s;
 }
+#download-btn {
+    padding: 10px;
+    background: linear-gradient(70deg, #388e3c, #4caf50);
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+}
+

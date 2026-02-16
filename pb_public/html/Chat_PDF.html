@@ -6,33 +6,42 @@
     <title>الملزمات</title>
     <link rel="stylesheet" href="/pb_public/css/Chat_PDF.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
         /* أنماط الدردشة المحسنة */
         #chat-messages {
             height: 500px;
             overflow-y: auto;
-            padding: 10px;
-            background: #f5f5f5;
-            border-radius: 5px;
-            margin-bottom: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
         }
         .message {
-            margin: 8px 0;
-            padding: 12px 15px;
+            margin: 12px 0;
+            padding: 15px 18px;
             border-radius: 18px;
             max-width: 85%;
             line-height: 1.7;
             font-size: 16px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        .message:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
         }
         .user-message {
-            background: #e3f2fd;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
             margin-left: auto;
             margin-right: 0;
             border-bottom-right-radius: 5px;
+            color: #0d47a1;
         }
         .ai-message {
-            background: #f8f9fa;
+            background: linear-gradient(135deg, #f8f9fa, #eceff1);
             margin-right: auto;
             margin-left: 0;
             border-bottom-left-radius: 5px;
@@ -63,6 +72,36 @@
             border-bottom: 1px solid #e0e0e0;
             padding-bottom: 5px;
         }
+        .ai-message.error {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            border: 1px solid #ef9a9a;
+            color: #b71c1c;
+        }
+        .retry-button {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .retry-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .retry-button.red {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+        }
+        .retry-button.green {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+        }
         #chat-input {
             width: 75%;
             padding: 12px 18px;
@@ -71,23 +110,38 @@
             margin-right: 10px;
             font-size: 16px;
             outline: none;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+        #chat-input:focus {
+            border-color: #1a237e;
+            box-shadow: 0 0 0 2px rgba(26, 35, 126, 0.2);
         }
         #send-btn {
             padding: 12px 25px;
-            background: #1a237e;
+            background: linear-gradient(135deg, #1a237e, #3949ab);
             color: white;
             border: none;
             border-radius: 25px;
             cursor: pointer;
             font-size: 16px;
-            transition: background 0.3s;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
         #send-btn:hover {
-            background: #0d47a1;
+            background: linear-gradient(135deg, #0d47a1, #1a237e);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
         }
         .loading {
             color: #666;
             font-style: italic;
+            background: linear-gradient(135deg, #f5f5f5, #eeeeee);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
         }
         .typing-cursor {
             display: inline-block;
@@ -108,6 +162,7 @@
             border-radius: 5px;
             margin: 15px 0;
             display: none;
+            overflow: hidden;
         }
         #pdf-progress-bar {
             width: 0%;
@@ -119,10 +174,11 @@
             color: white;
             font-weight: bold;
             transition: width 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
         #stop-btn {
             padding: 12px 20px;
-            background: #d32f2f;
+            background: linear-gradient(135deg, #d32f2f, #f44336);
             color: white;
             border: none;
             border-radius: 25px;
@@ -130,10 +186,55 @@
             font-size: 16px;
             margin-right: 10px;
             display: none;
-            transition: background 0.3s;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
         #stop-btn:hover {
-            background: #b71c1c;
+            background: linear-gradient(135deg, #b71c1c, #d32f2f);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        /* أنماط الأزرار المحسنة */
+        .control-button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-weight: 500;
+        }
+        .control-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .control-button svg {
+            margin-left: 5px;
+        }
+        .control-button.green {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+            color: white;
+        }
+        .control-button.blue {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+        }
+        .control-button.purple {
+            background: linear-gradient(135deg, #673ab7, #512da8);
+            color: white;
+        }
+        .control-button.red {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+        .error-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
         }
     </style>
 </head>
@@ -160,10 +261,53 @@
                     </div>
                 </div>
             </div>
-            <div style="display: flex; align-items: center; margin-top: 15px;">
-                <input type="text" id="chat-input" placeholder="اكتب سؤالك هنا..." />
-                <button id="send-btn">إرسال</button>
-                <button id="stop-btn">إيقاف</button>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <div style="display: flex; gap: 5px;">
+                        <button id="check-api-btn" title="فحص الاتصال" class="control-button blue">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+                            </svg>
+                            فحص الاتصال
+                        </button>
+                        <button id="reset-connection-btn" title="إعادة تعيين الاتصال" class="control-button red" onclick="resetGeminiConnection()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+                                <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+                            </svg>
+                            إعادة تعيين
+                        </button>
+                        <button id="reload-btn" title="إعادة تحميل الصفحة" class="control-button green" onclick="location.reload()">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
+                                <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
+                            </svg>
+                            إعادة تحميل
+                        </button>
+                        <button id="download-btn" title="تحميل المحادثة" class="control-button purple">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+                            </svg>
+                            تحميل المحادثة
+                        </button>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 5px;">
+                    <input type="text" id="chat-input" placeholder="اكتب سؤالك هنا..." style="flex-grow: 1;" />
+                    <button id="send-btn" class="control-button blue" style="margin-right: 5px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083l6-15Zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471-.47 1.178Z"/>
+                        </svg>
+                        إرسال
+                    </button>
+                    <button id="stop-btn" class="control-button" style="background: linear-gradient(135deg, #d32f2f, #f44336); color: white;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/>
+                        </svg>
+                        إيقاف
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -175,143 +319,216 @@
 
   <script src="https://cdn.jsdelivr.net/npm/pocketbase/dist/pocketbase.umd.js"></script>
   <script>
-    // تهيئة PDF.js
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js';
-    
-    const pb = new PocketBase('http://127.0.0.1:8090');
-    const GEMINI_API_KEY = 'AIzaSyAaTg7Df2V2hWXwa-v3uOxm2NtBeuareSo';
-    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
-    
-    let currentLectureText = '';
-    let conversationHistory = [];
-    let typingInterval;
-    let currentTypingMessage;
-    let isBotResponding = false;
-    let isWaitingForResponse = false;
+   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js';
 
-    // دالة لتنظيم وتنسيق الردود
-    function formatResponse(text) {
-        // تنظيف النص من العلامات غير المرغوبة
-        let formatted = text
-            .replace(/\*\*/g, '') // إزالة **
-            .replace(/\#/g, '') // إزالة #
-            .replace(/\-\ /g, '• ') // تحويل النقاط إلى رموز نقطية
-            .replace(/\n+/g, '\n'); // تقليل الأسطر الفارغة
+const pb = new PocketBase('http://127.0.0.1:8090');
+const GEMINI_API_KEY = 'AIzaSyAaTg7Df2V2hWXwa-v3uOxm2NtBeuareSo';
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
-        // تحويل النص إلى HTML منظم
-        let html = '';
-        let lines = formatted.split('\n');
-        let inList = false;
+// التحقق من وجود مفتاح API
+if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_API_KEY_HERE') {
+    console.error('تحذير: مفتاح API غير محدد أو غير صالح');
+}
 
-        for (let line of lines) {
-            line = line.trim();
-            if (!line) continue;
+let currentLectureText = '';
+let conversationHistory = [];
+const MAX_CONVERSATION_LENGTH = 10; // تحديد الحد الأقصى لطول المحادثة
+let typingInterval;
+let currentTypingMessage;
+let isBotResponding = false;
+let isWaitingForResponse = false;
 
-            if (line.startsWith('• ')) {
-                if (!inList) {
-                    html += '<ul>';
-                    inList = true;
-                }
-                html += `<li>${line.substring(2)}</li>`;
+// دالة للتحقق من حالة الاتصال بالخادم
+async function checkServerConnection() {
+    try {
+        await pb.health.check();
+        return true;
+    } catch (error) {
+        console.error("خطأ في الاتصال بالخادم:", error);
+        showErrorMessage("تعذر الاتصال بالخادم. يرجى التأكد من تشغيل الخادم والمحاولة مرة أخرى.");
+        return false;
+    }
+}
+
+// دالة لعرض رسائل الخطأ
+function showErrorMessage(message) {
+    const chatMessages = document.getElementById('chat-messages');
+    chatMessages.innerHTML += `
+        <div class="message ai-message error">
+            <p>${message}</p>
+        </div>
+    `;
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// دالة لتنظيم وتنسيق الردود
+function formatResponse(text) {
+    // تنظيف النص من العلامات غير المرغوبة
+    let formatted = text
+        .replace(/\*\*/g, '') // إزالة **
+        .replace(/\#/g, '') // إزالة #
+        .replace(/\-\ /g, '• ') // تحويل النقاط إلى رموز نقطية
+        .replace(/\n+/g, '\n'); // تقليل الأسطر الفارغة
+
+    // تحويل النص إلى HTML منظم
+    let html = '';
+    let lines = formatted.split('\n');
+    let inList = false;
+
+    for (let line of lines) {
+        line = line.trim();
+        if (!line) continue;
+
+        if (line.startsWith('• ')) {
+            if (!inList) {
+                html += '<ul>';
+                inList = true;
+            }
+            html += `<li>${line.substring(2)}</li>`;
+        } else {
+            if (inList) {
+                html += '</ul>';
+                inList = false;
+            }
+            
+            if (line.endsWith(':')) {
+                html += `<span class="section-title">${line}</span>`;
             } else {
-                if (inList) {
-                    html += '</ul>';
-                    inList = false;
-                }
-                
-                if (line.endsWith(':')) {
-                    html += `<span class="section-title">${line}</span>`;
-                } else {
-                    html += `<p>${line}</p>`;
-                }
+                html += `<p>${line}</p>`;
             }
         }
-
-        if (inList) {
-            html += '</ul>';
-        }
-
-        return html;
     }
 
-    // دالة لجلب المحاضرات وعرضها
-    async function fetchLectures() {
-        const sidebar = document.getElementById('sidebar');
-        sidebar.innerHTML = '';
+    if (inList) {
+        html += '</ul>';
+    }
 
-        const selectedSubject = localStorage.getItem('selectedSubject');
+    return html;
+}
 
-        if (!selectedSubject) {
-            alert('الرجاء تحديد مادة أولاً.');
+// دالة لجلب المحاضرات وعرضها
+async function fetchLectures() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.innerHTML = '';
+
+    const selectedSubject = localStorage.getItem('selectedSubject');
+
+    if (!selectedSubject) {
+        alert('الرجاء تحديد مادة أولاً.');
+        return;
+    }
+
+    try {
+        // التحقق من الاتصال بالخادم أولاً
+        if (!await checkServerConnection()) return;
+        
+        const records = await pb.collection('Lectures').getFullList({
+            filter: `Subject = '${selectedSubject}'`,
+            sort: '-created',
+        });
+
+        if (records.length === 0) {
+            sidebar.innerHTML = '<p>لا توجد محاضرات متاحة لهذه المادة.</p>';
             return;
         }
 
-        try {
-            const records = await pb.collection('Lectures').getFullList({
-                filter: `Subject = '${selectedSubject}'`,
-                sort: '-created',
-            });
-
-            if (records.length === 0) {
-                sidebar.innerHTML = '<p>لا توجد محاضرات متاحة لهذه المادة.</p>';
-                return;
-            }
-
-            records.forEach((lecture) => {
-                const button = document.createElement('button');
-                button.className = 'menu-button';
-                button.textContent = lecture.title;
-                button.onclick = () => viewPdf(lecture);
-                sidebar.appendChild(button);
-            });
-        } catch (error) {
-            console.error('خطأ في جلب المحاضرات:', error);
-            sidebar.innerHTML = '<p>حدث خطأ أثناء تحميل المحاضرات. يرجى المحاولة لاحقاً.</p>';
+        records.forEach((lecture) => {
+            const button = document.createElement('button');
+            button.className = 'menu-button';
+            button.textContent = lecture.title;
+            button.onclick = () => viewPdf(lecture);
+            sidebar.appendChild(button);
+        });
+    } catch (error) {
+        console.error('خطأ في جلب المحاضرات:', error);
+        sidebar.innerHTML = '<p>حدث خطأ أثناء تحميل المحاضرات. يرجى المحاولة لاحقاً.</p>';
+        
+        // التحقق من حالة تسجيل الدخول إذا كان الخطأ 401
+        if (error && error.status === 401) {
+            alert('انتهت صلاحية الجلسة. يرجى إعادة تسجيل الدخول.');
+            // يمكن إضافة كود هنا لإعادة توجيه المستخدم إلى صفحة تسجيل الدخول
         }
     }
+}
 
-    // دالة لاستخراج النص من PDF
-    async function extractTextFromPDF(pdfUrl) {
-        const progressBar = document.getElementById('pdf-progress');
-        const progressBarInner = document.getElementById('pdf-progress-bar');
+// دالة لاستخراج النص من PDF بشكل مُحسّن
+async function extractTextFromPDF(pdfUrl) {
+    const progressBar = document.getElementById('pdf-progress');
+    const progressBarInner = document.getElementById('pdf-progress-bar');
+    
+    progressBar.style.display = 'block';
+    progressBarInner.style.width = '0%';
+    progressBarInner.textContent = '0%';
+    
+    try {
+        const loadingTask = pdfjsLib.getDocument({
+            url: pdfUrl,
+            maxImageSize: 1024 * 1024, // تحديد حجم أقصى للصور للتقليل من استخدام الذاكرة
+            cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdfjs-dist/2.11.338/cmaps/',
+            cMapPacked: true
+        });
         
-        progressBar.style.display = 'block';
-        progressBarInner.style.width = '0%';
-        progressBarInner.textContent = '0%';
+        const pdf = await loadingTask.promise;
         
-        try {
-            const loadingTask = pdfjsLib.getDocument(pdfUrl);
-            const pdf = await loadingTask.promise;
+        let fullText = "";
+        const totalPages = pdf.numPages;
+        const PAGE_CHUNK_SIZE = 5; // معالجة الصفحات على دفعات لتوفير الذاكرة
+        
+        for (let i = 1; i <= totalPages; i += PAGE_CHUNK_SIZE) {
+            const endPage = Math.min(i + PAGE_CHUNK_SIZE - 1, totalPages);
+            let chunkText = "";
             
-            let fullText = "";
-            const totalPages = pdf.numPages;
-            
-            for (let i = 1; i <= totalPages; i++) {
-                const page = await pdf.getPage(i);
-                const textContent = await page.getTextContent();
-                fullText += textContent.items.map(item => item.str).join(' ') + '\n';
-                
-                // تحديث شريط التقدم
-                const progress = Math.round((i / totalPages) * 100);
-                progressBarInner.style.width = `${progress}%`;
-                progressBarInner.textContent = `${progress}%`;
-                
-                // إعطاء فرصة للمتصفح للتنفس
-                if (i % 5 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+            for (let j = i; j <= endPage; j++) {
+                try {
+                    const page = await pdf.getPage(j);
+                    const textContent = await page.getTextContent();
+                    chunkText += textContent.items.map(item => item.str).join(' ') + '\n';
+                    
+                    // تحرير موارد الصفحة بعد الانتهاء منها
+                    page.cleanup();
+                    
+                    // تحديث شريط التقدم
+                    const progress = Math.round((j / totalPages) * 100);
+                    progressBarInner.style.width = `${progress}%`;
+                    progressBarInner.textContent = `${progress}%`;
+                } catch (pageError) {
+                    console.warn(`تعذر استخراج النص من الصفحة ${j}:`, pageError);
+                    chunkText += `[خطأ في قراءة الصفحة ${j}]\n`;
+                }
             }
             
-            progressBar.style.display = 'none';
-            return fullText;
-        } catch (error) {
-            console.error("خطأ في استخراج النص من PDF:", error);
-            progressBar.style.display = 'none';
-            return null;
+            fullText += chunkText;
+            
+            // إعطاء فرصة للمتصفح للتنفس بين الدفعات
+            await new Promise(resolve => setTimeout(resolve, 100));
         }
+        
+        progressBar.style.display = 'none';
+        
+        // تقليص النص إذا كان كبيرًا جدًا لتجنب مشاكل الذاكرة
+        const MAX_TEXT_LENGTH = 15000;
+        if (fullText.length > MAX_TEXT_LENGTH) {
+            return fullText.substring(0, MAX_TEXT_LENGTH) + "... [تم اقتصاص النص لأنه طويل جدًا]";
+        }
+        
+        return fullText;
+    } catch (error) {
+        console.error("خطأ في استخراج النص من PDF:", error);
+        progressBar.style.display = 'none';
+        return null;
     }
+}
 
-    // دالة لعرض ملف PDF واستخراج النص منه
-    async function viewPdf(lecture) {
-        const content = document.getElementById('content');
+// دالة لعرض ملف PDF واستخراج النص منه
+async function viewPdf(lecture) {
+    const content = document.getElementById('content');
+    
+    try {
+        // التحقق من صحة عنوان URL للـ PDF
+        if (!lecture || !lecture.pdf_lec) {
+            throw new Error("معلومات المحاضرة غير مكتملة");
+        }
+        
         const pdfUrl = pb.files.getUrl(lecture, lecture.pdf_lec);
         
         // عرض رسالة تحميل
@@ -324,292 +541,900 @@
             </div>
         `;
         
-        try {
-            // بدء استخراج النص من PDF
-            const pdfText = await extractTextFromPDF(pdfUrl);
-            
-            // عرض PDF بعد الاستخراج
-            content.innerHTML = `
-                <iframe src="${pdfUrl}" width="900px" height="700px" id="pdf-frame"></iframe>
-            `;
-            
-            // تخزين النص المستخرج
-            currentLectureText = `عنوان المحاضرة: ${lecture.title}\n\n`;
-            currentLectureText += `وصف المحاضرة: ${lecture.description || 'لا يوجد وصف'}\n\n`;
-            
-            if (pdfText) {
-                currentLectureText += `محتوى المحاضرة: ${pdfText.substring(0, 20000)}...`;
-                
-                // إعلام المستخدم بنجاح التحميل
-                const chatMessages = document.getElementById('chat-messages');
-                chatMessages.innerHTML += `
-                    <div class="message ai-message">
-                        <p>تم تحميل المحاضرة: <strong>${lecture.title}</strong></p>
-                        <p>يمكنك الآن طرح أسئلتك عن محتوى المحاضرة.</p>
-                    </div>
-                `;
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            } else {
-                currentLectureText += "تعذر استخراج النص من ملف PDF.";
-                
-                const chatMessages = document.getElementById('chat-messages');
-                chatMessages.innerHTML += `
-                    <div class="message ai-message">
-                        <p>تم تحميل المحاضرة ولكن تعذر قراءة محتواها النصي.</p>
-                        <p>يمكنك طرح أسئلة عامة عن المحاضرة فقط.</p>
-                    </div>
-                `;
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-        } catch (error) {
-            console.error("خطأ في تحميل المحاضرة:", error);
-            content.innerHTML = `
-                <div style="text-align:center; margin:20px 0; color:#d32f2f;">
-                    <div style="font-size:18px;">حدث خطأ أثناء تحميل المحاضرة</div>
-                    <p>${error.message}</p>
-                </div>
-            `;
-        }
-    }
-
-    // دالة للتواصل مع Gemini API
-    async function queryGemini(prompt) {
-        try {
-            // إعداد نص الطلب مع السياق
-            const fullPrompt = `
-                أنت مساعد ذكي متخصص في شرح المحاضرات الجامعية.
-                المحاضرة الحالية عن: ${localStorage.getItem('selectedSubject')}
-                
-                معلومات المحاضرة:
-                ${currentLectureText}
-                
-                السؤال:
-                ${prompt}
-                
-                التعليمات:
-                1. أجب بلغة عربية فصحى واضحة
-                2. نظم الإجابة في نقاط واضحة
-                3. استخدم العناوين الرئيسية والفرعية
-                4. تجنب استخدام العلامات المميزة مثل ** أو #
-                5. قدم أمثلة توضيحية عند الحاجة
-                6. أجب باختصار ودقة
-            `;
-            
-            conversationHistory.push({
-                role: "user",
-                parts: [{ text: fullPrompt }]
-            });
-            
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    contents: conversationHistory,
-                    generationConfig: {
-                        maxOutputTokens: 2000,
-                        temperature: 0.7
-                    }
-                })
-            });
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
-            const data = await response.json();
-            
-            if (!data.candidates || !data.candidates[0]?.content?.parts[0]?.text) {
-                throw new Error("Invalid response structure from API");
-            }
-            
-            let reply = data.candidates[0].content.parts[0].text;
-            
-            // تطبيق التنسيق على الرد
-            reply = formatResponse(reply);
-            
-            conversationHistory.push({
-                role: "model",
-                parts: [{ text: reply }]
-            });
-            
-            return reply;
-        } catch (error) {
-            console.error('خطأ في الاتصال بـ Gemini API:', error);
-            return `
-                <p>عذراً، حدث خطأ أثناء محاولة الحصول على الإجابة.</p>
-                <p>تفاصيل الخطأ: ${error.message}</p>
-                <p>الرجاء المحاولة مرة أخرى لاحقاً.</p>
-            `;
-        }
-    }
-
-    // دالة لعرض الرسائل بشكل تدريجي
-    function typeMessage(element, message, speed = 20) {
-        let i = 0;
-        clearInterval(typingInterval);
+        // بدء استخراج النص من PDF
+        const pdfText = await extractTextFromPDF(pdfUrl);
         
-        element.innerHTML = '<span class="typing-cursor"></span>';
+        // عرض PDF بعد الاستخراج
+        content.innerHTML = `
+            <iframe src="${pdfUrl}" width="900px" height="700px" id="pdf-frame"></iframe>
+        `;
         
-        typingInterval = setInterval(() => {
-            if (i < message.length) {
-                element.innerHTML = message.substring(0, i + 1) + '<span class="typing-cursor"></span>';
-                i++;
-                
-                // التمرير التلقائي عند الوصول لنهاية الشاشة
-                if (i % 50 === 0) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-            } else {
-                clearInterval(typingInterval);
-                element.innerHTML = message;
-                isBotResponding = false;
-                isWaitingForResponse = false;
-                updateUIState();
-                
-                // التمرير النهائي
-                element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        }, speed);
-    }
-
-    // دالة إرسال الرسائل
-    async function sendMessage() {
-        const input = document.getElementById('chat-input');
-        const message = input.value.trim();
+        // تخزين النص المستخرج
+        currentLectureText = `عنوان المحاضرة: ${lecture.title}\n\n`;
+        currentLectureText += `وصف المحاضرة: ${lecture.description || 'لا يوجد وصف'}\n\n`;
         
-        if (message === '' || isWaitingForResponse) return;
-        
-        const chatMessages = document.getElementById('chat-messages');
-        
-        // عرض رسالة المستخدم
-        chatMessages.innerHTML += `<div class="message user-message">${message}</div>`;
-        
-        // عرض رسالة التحميل
-        const loadingDiv = document.createElement('div');
-        loadingDiv.className = 'message ai-message loading';
-        loadingDiv.innerHTML = 'جاري تحضير الإجابة...';
-        chatMessages.appendChild(loadingDiv);
-        
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-        input.value = '';
-        isWaitingForResponse = true;
-        isBotResponding = true;
-        updateUIState();
-        
-        try {
-            // الحصول على الإجابة من Gemini
-            const response = await queryGemini(message);
+        if (pdfText) {
+            currentLectureText += `محتوى المحاضرة: ${pdfText}`;
             
-            // إزالة رسالة التحميل
-            loadingDiv.remove();
-            
-            // عرض الإجابة بشكل تدريجي
-            const responseDiv = document.createElement('div');
-            responseDiv.className = 'message ai-message';
-            chatMessages.appendChild(responseDiv);
-            
-            currentTypingMessage = responseDiv;
-            typeMessage(responseDiv, response, 10);
-        } catch (error) {
-            console.error('خطأ في إرسال الرسالة:', error);
-            loadingDiv.remove();
-            
+            // إعلام المستخدم بنجاح التحميل
+            const chatMessages = document.getElementById('chat-messages');
             chatMessages.innerHTML += `
                 <div class="message ai-message">
-                    <p>حدث خطأ غير متوقع أثناء معالجة طلبك.</p>
-                    <p>الرجاء المحاولة مرة أخرى.</p>
+                    <p>تم تحميل المحاضرة: <strong>${lecture.title}</strong></p>
+                    <p>يمكنك الآن طرح أسئلتك عن محتوى المحاضرة.</p>
                 </div>
             `;
             chatMessages.scrollTop = chatMessages.scrollHeight;
+        } else {
+            currentLectureText += "تعذر استخراج النص من ملف PDF.";
             
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML += `
+                <div class="message ai-message">
+                    <p>تم تحميل المحاضرة ولكن تعذر قراءة محتواها النصي.</p>
+                    <p>يمكنك طرح أسئلة عامة عن المحاضرة فقط.</p>
+                </div>
+            `;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        // إعادة تطبيق أي تغييرات على واجهة المستخدم للوضع الحالي
+        updateUIState();
+        
+        // تكييف حجم iframe إذا كان وضع المساعد مخفيًا
+        const container = document.getElementById('container');
+        const iframe = content.querySelector('iframe');
+        if (iframe && container.classList.contains('hidden')) {
+            iframe.style.width = '1500px';
+        }
+    } catch (error) {
+        console.error("خطأ في تحميل المحاضرة:", error);
+        content.innerHTML = `
+            <div style="text-align:center; margin:20px 0; color:#d32f2f;">
+                <div style="font-size:18px;">حدث خطأ أثناء تحميل المحاضرة</div>
+                <p>${error.message}</p>
+                <button onclick="fetchLectures()" class="retry-button">إعادة المحاولة</button>
+            </div>
+        `;
+    }
+}
+
+// دالة للتواصل مع Gemini API بتنسيق محسّن للطلبات
+async function queryGemini(prompt) {
+    try {
+        // تقليص سجل المحادثة للحفاظ على الذاكرة
+        while (conversationHistory.length > MAX_CONVERSATION_LENGTH) {
+            // إزالة أقدم زوج من رسائل المستخدم والرد (2 عناصر)
+            conversationHistory.splice(0, 2);
+        }
+        
+        // تقصير سياق المحاضرة إذا كان طويلاً جدًا
+        const MAX_LECTURE_CONTEXT = 8000;
+        let lectureContext = currentLectureText;
+        if (lectureContext.length > MAX_LECTURE_CONTEXT) {
+            lectureContext = lectureContext.substring(0, MAX_LECTURE_CONTEXT) + "... [تم اقتصاص محتوى المحاضرة]";
+        }
+        
+        // التحقق من مفتاح API
+        if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_API_KEY_HERE') {
+            console.error('مفتاح API غير صالح أو غير محدد');
+            throw new Error("مفتاح API غير صالح أو غير محدد");
+        }
+        
+        // إعداد نص الطلب مع السياق
+        const fullPrompt = `
+            أنت مساعد ذكي متخصص في شرح المحاضرات الجامعية.
+            المحاضرة الحالية عن: ${localStorage.getItem('selectedSubject') || 'موضوع عام'}
+            
+            معلومات المحاضرة:
+            ${lectureContext}
+            
+            السؤال:
+            ${prompt}
+            
+            التعليمات:
+            1. أجب بلغة عربية فصحى واضحة
+            2. نظم الإجابة في نقاط واضحة
+            3. استخدم العناوين الرئيسية والفرعية
+            4. تجنب استخدام العلامات المميزة مثل ** أو #
+            5. قدم أمثلة توضيحية عند الحاجة
+            6. أجب باختصار ودقة
+        `;
+        
+        // إنشاء محتوى الطلب
+        const requestBody = {
+            contents: [
+                {
+                    role: "user",
+                    parts: [{ text: fullPrompt }]
+                }
+            ],
+            generationConfig: {
+                maxOutputTokens: 2000,
+                temperature: 0.7
+            }
+        };
+        
+        console.log('إرسال طلب إلى Gemini API:', API_URL);
+        console.log('محتوى الطلب:', JSON.stringify(requestBody).substring(0, 200) + '...');
+        console.log('النموذج المستخدم: gemini-1.5-flash');
+        
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestBody)
+        });
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('استجابة خاطئة من API:', response.status, errorText);
+            throw new Error(`خطأ في الاتصال: ${response.status} ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        console.log('استجابة Gemini API:', data);
+        
+        if (!data.candidates || !data.candidates[0]?.content?.parts[0]?.text) {
+            console.error('بنية استجابة غير صالحة:', data);
+            throw new Error("بنية الرد من API غير صالحة");
+        }
+        
+        let reply = data.candidates[0].content.parts[0].text;
+        console.log('تم استخراج نص الاستجابة بنجاح');
+        
+        // تطبيق التنسيق على الرد
+        reply = formatResponse(reply);
+        
+        // تحديث سجل المحادثة
+        conversationHistory.push({
+            role: "user",
+            parts: [{ text: prompt }]
+        });
+        
+        conversationHistory.push({
+            role: "model",
+            parts: [{ text: reply }]
+        });
+        console.log('تم تحديث سجل المحادثة');
+        
+        return reply;
+    } catch (error) {
+        console.error('خطأ في الاتصال بـ Gemini API:', error);
+        return `
+            <p>عذراً، حدث خطأ أثناء محاولة الحصول على الإجابة.</p>
+            <p>تفاصيل الخطأ: ${error.message}</p>
+            <p>الرجاء المحاولة مرة أخرى لاحقاً أو التحقق من اتصال الإنترنت.</p>
+        `;
+    }
+}
+
+// دالة لعرض الرسائل بشكل تدريجي مع تحسين الأداء
+function typeMessage(element, message, speed = 20) {
+    let i = 0;
+    clearInterval(typingInterval);
+    
+    element.innerHTML = '<span class="typing-cursor"></span>';
+    
+    // استخدام نهج أكثر كفاءة للكتابة
+    const chunkSize = 10; // عدد الأحرف في كل دفعة
+    
+    typingInterval = setInterval(() => {
+        if (i < message.length) {
+            const nextChunk = Math.min(i + chunkSize, message.length);
+            element.innerHTML = message.substring(0, nextChunk) + '<span class="typing-cursor"></span>';
+            i = nextChunk;
+            
+            // التمرير التلقائي عند الوصول لنهاية الشاشة
+            const chatMessages = document.getElementById('chat-messages');
+            if (chatMessages.scrollHeight - chatMessages.scrollTop < chatMessages.clientHeight + 100) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        } else {
+            clearInterval(typingInterval);
+            element.innerHTML = message;
             isBotResponding = false;
             isWaitingForResponse = false;
             updateUIState();
+            
+            // التمرير النهائي
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.scrollTop = chatMessages.scrollHeight;
         }
-    }
+    }, speed);
+}
 
-    // دالة لتحديث واجهة المستخدم
-    function updateUIState() {
-        const input = document.getElementById('chat-input');
-        const sendBtn = document.getElementById('send-btn');
-        const stopBtn = document.getElementById('stop-btn');
+// دالة إرسال الرسائل مع تحسين معالجة الأخطاء
+async function sendMessage(customMessage) {
+    const input = document.getElementById('chat-input');
+    const message = customMessage || input.value.trim();
+    
+    if (message === '' || isWaitingForResponse) return;
+    
+    // التحقق من وجود محاضرة محملة
+    if (!currentLectureText) {
+        alert("الرجاء اختيار محاضرة أولاً قبل طرح الأسئلة.");
+        return;
+    }
+    
+    const chatMessages = document.getElementById('chat-messages');
+    
+    // عرض رسالة المستخدم
+    chatMessages.innerHTML += `<div class="message user-message">${message}</div>`;
+    
+    // عرض رسالة التحميل
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'message ai-message loading';
+    loadingDiv.innerHTML = 'جاري تحضير الإجابة...';
+    
+    // إضافة معلومات تشخيصية للمستخدم
+    console.log('بدء معالجة الرسالة:', message);
+    console.log('حالة الاتصال بالإنترنت:', navigator.onLine ? 'متصل' : 'غير متصل');
+    console.log('مفتاح API موجود:', Boolean(GEMINI_API_KEY) && GEMINI_API_KEY !== 'YOUR_API_KEY_HERE');
+    console.log('عنوان API:', API_URL);
+    
+    // تخزين الرسالة الحالية للاستخدام في إعادة المحاولة
+    lastUserMessage = message;
+    
+    chatMessages.appendChild(loadingDiv);
+    
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    input.value = '';
+    isWaitingForResponse = true;
+    isBotResponding = true;
+    updateUIState();
+    
+    try {
+        // التحقق من الاتصال بالإنترنت
+        if (!navigator.onLine) {
+            throw new Error("لا يوجد اتصال بالإنترنت. يرجى التحقق من الاتصال والمحاولة مرة أخرى.");
+        }
         
-        if (isWaitingForResponse) {
-            input.disabled = true;
-            sendBtn.style.display = 'none';
-            stopBtn.style.display = 'inline-block';
+        // التحقق من مفتاح API
+        if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_API_KEY_HERE') {
+            throw new Error("مفتاح API غير صالح أو غير محدد. يرجى التحقق من إعدادات التطبيق.");
+        }
+        
+        // إضافة معلومات تشخيصية
+        console.log('جاري الاتصال بـ Gemini API...');
+        
+        // الحصول على الإجابة من Gemini
+        const response = await queryGemini(message);
+        
+        console.log('تم استلام الرد من Gemini API بنجاح');
+        
+        // إزالة رسالة التحميل
+        loadingDiv.remove();
+        
+        // عرض الإجابة بشكل تدريجي
+        const responseDiv = document.createElement('div');
+        responseDiv.className = 'message ai-message';
+        chatMessages.appendChild(responseDiv);
+        
+        currentTypingMessage = responseDiv;
+        typeMessage(responseDiv, response, 10);
+    } catch (error) {
+        console.error('خطأ في إرسال الرسالة:', error);
+        loadingDiv.remove();
+        
+        // تحديد نوع الخطأ وعرض رسالة مناسبة
+        let errorMessage = error.message;
+        let errorDetails = '';
+        let errorActions = '';
+        
+        if (!navigator.onLine) {
+            errorMessage = "لا يوجد اتصال بالإنترنت";
+            errorDetails = "يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى.";
+            errorActions = `
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button onclick="retryLastMessage()" class="retry-button">إعادة المحاولة</button>
+                    <button onclick="location.reload()" class="retry-button green">إعادة تحميل الصفحة</button>
+                </div>
+            `;
+        } else if (error.message.includes('API')) {
+            errorMessage = "مشكلة في الاتصال بخدمة الذكاء الاصطناعي";
+            errorDetails = "قد تكون الخدمة غير متاحة حاليًا أو هناك مشكلة في مفتاح API.";
+            errorActions = `
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button onclick="retryLastMessage()" class="retry-button">إعادة المحاولة</button>
+                    <button onclick="resetGeminiConnection()" class="retry-button red">إعادة تعيين الاتصال</button>
+                    <button onclick="location.reload()" class="retry-button green">إعادة تحميل الصفحة</button>
+                </div>
+            `;
         } else {
-            input.disabled = false;
-            sendBtn.style.display = 'inline-block';
-            stopBtn.style.display = 'none';
+            errorActions = `
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button onclick="retryLastMessage()" class="retry-button">إعادة المحاولة</button>
+                    <button onclick="location.reload()" class="retry-button green">إعادة تحميل الصفحة</button>
+                </div>
+            `;
         }
-    }
-
-    // دالة لإيقاف الرد
-    function stopResponse() {
-        clearInterval(typingInterval);
-        if (currentTypingMessage) {
-            currentTypingMessage.innerHTML = currentTypingMessage.textContent;
-        }
+        
+        chatMessages.innerHTML += `
+            <div class="message ai-message error">
+                <p>حدث خطأ أثناء معالجة طلبك.</p>
+                <p><strong>${errorMessage}</strong></p>
+                <p>${errorDetails}</p>
+                ${errorActions}
+            </div>
+        `;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
         isBotResponding = false;
         isWaitingForResponse = false;
         updateUIState();
     }
+}
 
-    // أحداث النقر
-    document.getElementById('send-btn').addEventListener('click', sendMessage);
-    document.getElementById('stop-btn').addEventListener('click', stopResponse);
+// متغير لتخزين آخر رسالة للمستخدم
+let lastUserMessage = '';
+
+// دالة لإعادة إرسال آخر رسالة
+function retryLastMessage() {
+    if (lastUserMessage) {
+        // استخدام الرسالة المخزنة مباشرة
+        sendMessage(lastUserMessage);
+    } else {
+        // البحث عن آخر رسالة للمستخدم كاحتياط
+        const userMessages = document.querySelectorAll('.user-message');
+        if (userMessages.length > 0) {
+            const message = userMessages[userMessages.length - 1].textContent;
+            sendMessage(message);
+        }
+    }
+}
+
+// دالة لتحديث واجهة المستخدم بشكل أكثر شمولاً
+function updateUIState() {
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+    const stopBtn = document.getElementById('stop-btn');
     
-    // حدث الضغط على Enter
-    document.getElementById('chat-input').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter' && !isWaitingForResponse) {
-            sendMessage();
-        }
-    });
+    if (isWaitingForResponse) {
+        input.disabled = true;
+        sendBtn.style.display = 'none';
+        stopBtn.style.display = 'inline-block';
+    } else {
+        input.disabled = false;
+        sendBtn.style.display = input.value.trim() ? 'inline-block' : 'none';
+        stopBtn.style.display = 'none';
+    }
+    
+    // تحديث حالة نافذة المساعد
+    const container = document.getElementById('container');
+    const content = document.getElementById('content');
+    const iframe = content.querySelector('iframe');
+    
+    if (iframe) {
+        iframe.style.width = container.classList.contains('hidden') ? '1500px' : '900px';
+    }
+}
 
-    // حدث تغيير نص الإدخال
-    document.getElementById('chat-input').addEventListener('input', function() {
-        const sendBtn = document.getElementById('send-btn');
-        if (this.value.trim() && !isWaitingForResponse) {
-            sendBtn.style.display = 'inline-block';
+// دالة لإيقاف الرد
+function stopResponse() {
+    clearInterval(typingInterval);
+    if (currentTypingMessage) {
+        currentTypingMessage.innerHTML = currentTypingMessage.textContent;
+    }
+    isBotResponding = false;
+    isWaitingForResponse = false;
+    updateUIState();
+}
+
+// دالة للتحقق من حالة الاتصال بالإنترنت
+function checkInternetConnection() {
+    window.addEventListener('online', function() {
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.innerHTML += `
+            <div class="message ai-message">
+                <p>تم استعادة الاتصال بالإنترنت!</p>
+            </div>
+        `;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+    
+    window.addEventListener('offline', function() {
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.innerHTML += `
+            <div class="message ai-message error">
+                <p>تم فقدان الاتصال بالإنترنت. سيتم إعادة المحاولة عندما يعود الاتصال.</p>
+            </div>
+        `;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+}
+
+// دالة للتنظيف الدوري للذاكرة
+function cleanupMemory() {
+    // تنفيذ هذا بشكل دوري كل 5 دقائق
+    setInterval(() => {
+        // تقليص سجل المحادثة إذا كان طويلاً جدًا
+        if (conversationHistory.length > MAX_CONVERSATION_LENGTH * 2) {
+            conversationHistory = conversationHistory.slice(-MAX_CONVERSATION_LENGTH);
+        }
+        
+        // تنظيف أي موارد أخرى عند الحاجة
+    }, 5 * 60 * 1000);
+}
+
+// دالة لعرض خيارات التحميل
+function showDownloadOptions() {
+    // إنشاء مربع حوار بسيط للاختيار
+    const dialogHTML = `
+        <div id="download-dialog" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.3); z-index: 1002; text-align: center;">
+            <h3 style="color: #1a237e; margin-bottom: 20px;">اختر صيغة التحميل</h3>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <button id="pdf-btn" style="padding: 10px 20px; background: linear-gradient(70deg, #d32f2f, #f44336); color: white; border: none; border-radius: 5px; cursor: pointer;">PDF</button>
+                <button id="word-btn" style="padding: 10px 20px; background: linear-gradient(70deg, #1565c0, #2196f3); color: white; border: none; border-radius: 5px; cursor: pointer;">Word</button>
+                <button id="cancel-btn" style="padding: 10px 20px; background: #9e9e9e; color: white; border: none; border-radius: 5px; cursor: pointer;">إلغاء</button>
+            </div>
+        </div>
+        <div id="overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1001;"></div>
+    `;
+    
+    // إضافة مربع الحوار إلى الصفحة
+    const dialogContainer = document.createElement('div');
+    dialogContainer.innerHTML = dialogHTML;
+    document.body.appendChild(dialogContainer);
+    
+    // إضافة مستمعي الأحداث للأزرار
+    document.getElementById('pdf-btn').addEventListener('click', () => {
+        document.body.removeChild(dialogContainer);
+        downloadAsPDF();
+    });
+    
+    document.getElementById('word-btn').addEventListener('click', () => {
+        document.body.removeChild(dialogContainer);
+        downloadAsWord();
+    });
+    
+    document.getElementById('cancel-btn').addEventListener('click', () => {
+        document.body.removeChild(dialogContainer);
+    });
+    
+    document.getElementById('overlay').addEventListener('click', () => {
+        document.body.removeChild(dialogContainer);
+    });
+}
+
+// دالة لتحميل المحادثة بصيغة PDF
+async function downloadAsPDF() {
+    try {
+        // إظهار رسالة تحميل
+        const loadingMessage = document.createElement('div');
+        loadingMessage.style = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.3); z-index: 1002;';
+        loadingMessage.innerHTML = '<p style="margin: 0; font-size: 18px;">جاري إنشاء ملف PDF...</p>';
+        document.body.appendChild(loadingMessage);
+        
+        // الحصول على عنصر المحادثة
+        const chatMessages = document.getElementById('chat-messages');
+        
+        // إنشاء نسخة من عنصر المحادثة للتصدير
+        const chatClone = chatMessages.cloneNode(true);
+        chatClone.style.width = '800px';
+        chatClone.style.height = 'auto';
+        chatClone.style.padding = '20px';
+        chatClone.style.background = 'white';
+        chatClone.style.position = 'absolute';
+        chatClone.style.left = '-9999px';
+        document.body.appendChild(chatClone);
+        
+        // إضافة عنوان للمحادثة
+        const title = document.createElement('h2');
+        title.style.textAlign = 'center';
+        title.style.color = '#1a237e';
+        title.style.marginBottom = '20px';
+        title.innerText = 'محادثة المساعد الذكي - ' + new Date().toLocaleDateString('ar-SA');
+        chatClone.insertBefore(title, chatClone.firstChild);
+        
+        // تحويل العنصر إلى صورة باستخدام html2canvas
+        const canvas = await html2canvas(chatClone, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            allowTaint: true,
+            backgroundColor: '#ffffff'
+        });
+        
+        // إزالة النسخة المؤقتة
+        document.body.removeChild(chatClone);
+        
+        // إنشاء ملف PDF
+        let pdf;
+        if (window.jspdf && window.jspdf.jsPDF) {
+            // استخدام الإصدار الجديد من المكتبة
+            const { jsPDF } = window.jspdf;
+            pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
         } else {
-            sendBtn.style.display = 'none';
+            // استخدام الإصدار القديم من المكتبة
+            pdf = new jsPDF('portrait', 'mm', 'a4');
         }
-    });
-
-    // حدث الضغط على زر AI
-    document.getElementById('ai-button').addEventListener('click', function() {
-        const container = document.getElementById('container');
-        const content = document.getElementById('content');
         
-        // تبديل حالة الإخفاء
-        container.classList.toggle('hidden');
+        // حساب نسبة العرض إلى الارتفاع
+        const imgWidth = 190; // عرض الصفحة بالملم مع هوامش
+        const imgHeight = canvas.height * imgWidth / canvas.width;
         
-        // ضبط حجم iframe
-        const iframe = content.querySelector('iframe');
-        if (iframe) {
-            iframe.style.width = container.classList.contains('hidden') ? '1500px' : '850px';
+        // إضافة الصورة إلى PDF
+        const imgData = canvas.toDataURL('image/jpeg', 0.9);
+        
+        // إذا كانت الصورة طويلة جدًا، قسمها إلى عدة صفحات
+        let heightLeft = imgHeight;
+        let position = 0;
+        let pageHeight = 280; // ارتفاع الصفحة بالملم مع هوامش
+        
+        pdf.addImage(imgData, 'JPEG', 10, 10, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+        
+        while (heightLeft > 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'JPEG', 10, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
         }
-    });
-
-    // تحميل المحاضرات عند بدء التشغيل
-    window.addEventListener('DOMContentLoaded', () => {
-        fetchLectures();
         
-        // إظهار رسالة ترحيبية
+        // تحميل الملف
+        const selectedSubject = localStorage.getItem('selectedSubject') || 'محادثة';
+        pdf.save(`محادثة_${selectedSubject}_${new Date().toLocaleDateString('ar-SA').replace(/\//g, '-')}.pdf`);
+        
+        // إزالة رسالة التحميل
+        document.body.removeChild(loadingMessage);
+        
+        // إظهار رسالة نجاح
+        const successMessage = document.createElement('div');
+        successMessage.style = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.3); z-index: 1002; text-align: center;';
+        successMessage.innerHTML = '<p style="margin: 0; font-size: 18px; color: #388e3c;">تم تحميل المحادثة بنجاح!</p>';
+        document.body.appendChild(successMessage);
+        
         setTimeout(() => {
-            const chatMessages = document.getElementById('chat-messages');
-            chatMessages.innerHTML += `
-                <div class="message ai-message">
-                    <p>مرحباً بك في نظام الملزمات الذكي!</p>
-                    <p>لبدء الاستخدام، يرجى اختيار محاضرة من القائمة الجانبية.</p>
-                    <p>ثم يمكنك طرح أي أسئلة عن محتوى المحاضرة وسأساعدك في فهمها.</p>
+            document.body.removeChild(successMessage);
+        }, 2000);
+    } catch (error) {
+        console.error('خطأ في تحميل المحادثة كـ PDF:', error);
+        alert('حدث خطأ أثناء إنشاء ملف PDF. يرجى المحاولة مرة أخرى.');
+    }
+}
+
+// دالة لتحميل المحادثة بصيغة Word
+function downloadAsWord() {
+    try {
+        // إظهار رسالة تحميل
+        const loadingMessage = document.createElement('div');
+        loadingMessage.style = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.3); z-index: 1002;';
+        loadingMessage.innerHTML = '<p style="margin: 0; font-size: 18px;">جاري إنشاء ملف Word...</p>';
+        document.body.appendChild(loadingMessage);
+        
+        // الحصول على عنصر المحادثة
+        const chatMessages = document.getElementById('chat-messages');
+        
+        // استخراج نص المحادثة
+        let conversationText = '';
+        const messages = chatMessages.querySelectorAll('.message');
+        
+        messages.forEach(message => {
+            if (message.classList.contains('user-message')) {
+                conversationText += 'أنت: ' + message.textContent + '\n\n';
+            } else if (message.classList.contains('ai-message')) {
+                conversationText += 'المساعد: ' + message.textContent + '\n\n';
+            }
+        });
+        
+        // إنشاء ملف نصي
+        const blob = new Blob([conversationText], { type: 'text/plain;charset=utf-8' });
+        
+        // إنشاء رابط تحميل
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        const selectedSubject = localStorage.getItem('selectedSubject') || 'محادثة';
+        link.download = `محادثة_${selectedSubject}_${new Date().toLocaleDateString('ar-SA').replace(/\//g, '-')}.txt`;
+        
+        // إضافة الرابط إلى الصفحة وتنفيذ النقر عليه
+        document.body.appendChild(link);
+        link.click();
+        
+        // إزالة الرابط
+        document.body.removeChild(link);
+        
+        // إزالة رسالة التحميل
+        document.body.removeChild(loadingMessage);
+        
+        // إظهار رسالة نجاح
+        const successMessage = document.createElement('div');
+        successMessage.style = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.3); z-index: 1002; text-align: center;';
+        successMessage.innerHTML = '<p style="margin: 0; font-size: 18px; color: #388e3c;">تم تحميل المحادثة بنجاح!</p>';
+        document.body.appendChild(successMessage);
+        
+        setTimeout(() => {
+            document.body.removeChild(successMessage);
+        }, 2000);
+    } catch (error) {
+        console.error('خطأ في تحميل المحادثة كـ Word:', error);
+        alert('حدث خطأ أثناء إنشاء ملف Word. يرجى المحاولة مرة أخرى.');
+    }
+}
+
+// دالة لفحص الاتصال بـ Gemini API
+async function checkGeminiConnection() {
+    const chatMessages = document.getElementById('chat-messages');
+    const startTime = new Date();
+    
+    // عرض رسالة التحميل
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'message ai-message loading';
+    loadingDiv.innerHTML = 'جاري فحص الاتصال بخدمة الذكاء الاصطناعي...';
+    chatMessages.appendChild(loadingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    
+    try {
+        // جمع معلومات تشخيصية مفصلة
+        const selectedSubject = document.getElementById('subject-select') ? 
+            document.getElementById('subject-select').value : 'غير محدد';
+            
+        const diagnosticInfo = {
+            browserInfo: navigator.userAgent,
+            onlineStatus: navigator.onLine,
+            apiKeyExists: Boolean(GEMINI_API_KEY) && GEMINI_API_KEY !== 'YOUR_API_KEY_HERE',
+            apiUrl: API_URL,
+            selectedSubject: selectedSubject,
+            timestamp: new Date().toISOString(),
+            screenResolution: `${window.innerWidth}x${window.innerHeight}`,
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+        };
+        
+        console.log('معلومات تشخيصية مفصلة:', diagnosticInfo);
+        
+        // التحقق من الاتصال بالإنترنت
+        if (!navigator.onLine) {
+            throw new Error("لا يوجد اتصال بالإنترنت");
+        }
+        
+        // التحقق من مفتاح API
+        if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_API_KEY_HERE') {
+            throw new Error("مفتاح API غير صالح أو غير محدد");
+        }
+        
+        console.log('جاري الاتصال بـ Gemini API على:', API_URL);
+        
+        // محاولة الاتصال بـ Gemini API
+        const requestBody = {
+            contents: [
+                {
+                    role: "user",
+                    parts: [{ text: "مرحبا" }]
+                }
+            ],
+            generationConfig: {
+                maxOutputTokens: 50,
+                temperature: 0.7
+            }
+        };
+        
+        console.log('محتوى الطلب:', JSON.stringify(requestBody));
+        
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestBody)
+        });
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('استجابة خاطئة من API:', response.status, errorText);
+            throw new Error(`خطأ في الاتصال: ${response.status} ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        console.log('تم استلام استجابة من Gemini API:', data);
+        
+        // إزالة رسالة التحميل
+        loadingDiv.remove();
+        
+        // حساب وقت الاستجابة
+        const responseTime = new Date() - startTime;
+        
+        // عرض رسالة النجاح
+        chatMessages.innerHTML += `
+            <div class="message ai-message success">
+                <p><strong>تم الاتصال بنجاح! ✅</strong></p>
+                <p>خدمة الذكاء الاصطناعي متاحة ويمكنك استخدامها الآن.</p>
+                <p>نموذج: gemini-1.5-flash</p>
+                <p>حالة API: متصل</p>
+                <p>وقت الاستجابة: ${responseTime}ms</p>
+                <div style="margin-top: 10px; display: flex; gap: 10px;">
+                    <button onclick="sendMessage('مرحباً، كيف يمكنك مساعدتي اليوم؟')" class="retry-button green">إرسال رسالة تجريبية</button>
+                    <button onclick="checkGeminiConnection()" class="retry-button">فحص مجدداً</button>
+                </div>
+            </div>
+        `;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+    } catch (error) {
+        console.error('خطأ في فحص الاتصال:', error);
+        loadingDiv.remove();
+        
+        let errorDetails = '';
+        let solutions = `
+            <ul>
+                <li>تأكد من اتصالك بالإنترنت</li>
+                <li>تحقق من صحة مفتاح API</li>
+                <li>قد تكون الخدمة غير متاحة مؤقتًا، حاول لاحقًا</li>
+            </ul>
+        `;
+        
+        if (error.message.includes('API')) {
+            errorDetails = 'يبدو أن هناك مشكلة في مفتاح API أو في الوصول إلى خدمة Gemini.';
+            solutions += `
+                <p>يمكنك محاولة:</p>
+                <ul>
+                    <li>التحقق من صحة مفتاح API</li>
+                    <li>التأكد من أن نموذج gemini-1.5-flash متاح في حسابك</li>
+                    <li>التحقق من حدود الاستخدام لحسابك</li>
+                </ul>
+                <div style="margin-top: 10px;">
+                    <button onclick="resetGeminiConnection()" class="retry-button red">إعادة تعيين الاتصال</button>
+                    <button onclick="location.reload()" class="retry-button green">إعادة تحميل الصفحة</button>
                 </div>
             `;
-        }, 1000);
-    });
+        } else if (!navigator.onLine) {
+            errorDetails = 'يرجى التحقق من اتصالك بالإنترنت وإعادة المحاولة.';
+            solutions += `
+                <div style="margin-top: 10px;">
+                    <button onclick="checkGeminiConnection()" class="retry-button">إعادة المحاولة</button>
+                    <button onclick="location.reload()" class="retry-button green">إعادة تحميل الصفحة</button>
+                </div>
+            `;
+        } else {
+            solutions += `
+                <div style="margin-top: 10px;">
+                    <button onclick="checkGeminiConnection()" class="retry-button">إعادة المحاولة</button>
+                    <button onclick="location.reload()" class="retry-button green">إعادة تحميل الصفحة</button>
+                </div>
+            `;
+        }
+        
+        chatMessages.innerHTML += `
+            <div class="message ai-message error">
+                <p><strong>فشل الاتصال بخدمة الذكاء الاصطناعي ❌</strong></p>
+                <p>السبب: ${error.message}</p>
+                <p>${errorDetails}</p>
+                <p>الحلول المقترحة:</p>
+                ${solutions}
+                <p style="margin-top: 10px; font-size: 0.9em; color: #666;">وقت الفحص: ${new Date().toLocaleTimeString()}</p>
+            </div>
+        `;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+}
+
+// دالة لإعادة تعيين الاتصال بـ Gemini API
+function resetGeminiConnection() {
+    // إعادة تعيين سجل المحادثة
+    conversationHistory = [];
+    
+    const chatMessages = document.getElementById('chat-messages');
+    
+    // عرض رسالة التحميل
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'message ai-message loading';
+    loadingDiv.innerHTML = 'جاري إعادة تعيين الاتصال...';
+    chatMessages.appendChild(loadingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    
+    // إزالة رسالة التحميل بعد فترة قصيرة
+    setTimeout(() => {
+        loadingDiv.remove();
+        
+        chatMessages.innerHTML += `
+            <div class="message ai-message success">
+                <p><strong>تم إعادة تعيين الاتصال بنجاح ✅</strong></p>
+                <p>تم مسح سجل المحادثة السابق وإعادة تهيئة الاتصال بخدمة الذكاء الاصطناعي.</p>
+                <p>يمكنك الآن محاولة إرسال رسالة جديدة.</p>
+                <div style="margin-top: 10px; display: flex; gap: 10px;">
+                    <button onclick="sendMessage('مرحباً، هل يمكنك مساعدتي؟')" class="retry-button green">إرسال رسالة تجريبية</button>
+                    <button onclick="checkGeminiConnection()" class="retry-button">فحص الاتصال</button>
+                </div>
+                <p style="margin-top: 10px; font-size: 0.9em; color: #666;">وقت إعادة التعيين: ${new Date().toLocaleTimeString()}</p>
+            </div>
+        `;
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        // إعادة فحص الاتصال بعد فترة قصيرة
+        setTimeout(() => {
+            checkGeminiConnection();
+        }, 1500);
+    }, 800);
+}
+
+// أحداث النقر
+document.getElementById('send-btn').addEventListener('click', sendMessage);
+document.getElementById('stop-btn').addEventListener('click', stopResponse);
+document.getElementById('download-btn').addEventListener('click', showDownloadOptions);
+document.getElementById('check-api-btn').addEventListener('click', checkGeminiConnection);
+
+// حدث الضغط على Enter
+document.getElementById('chat-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter' && !isWaitingForResponse) {
+        sendMessage();
+    }
+});
+
+// حدث تغيير نص الإدخال
+document.getElementById('chat-input').addEventListener('input', function() {
+    const sendBtn = document.getElementById('send-btn');
+    if (this.value.trim() && !isWaitingForResponse) {
+        sendBtn.style.display = 'inline-block';
+    } else {
+        sendBtn.style.display = 'none';
+    }
+});
+
+// حدث الضغط على زر AI
+document.getElementById('ai-button').addEventListener('click', function() {
+    const container = document.getElementById('container');
+    const content = document.getElementById('content');
+    
+    // تبديل حالة الإخفاء
+    container.classList.toggle('hidden');
+    
+    // ضبط حجم iframe
+    const iframe = content.querySelector('iframe');
+    if (iframe) {
+        iframe.style.width = container.classList.contains('hidden') ? '1500px' : '900px';
+    }
+});
+
+// تحميل المحاضرات عند بدء التشغيل
+window.addEventListener('DOMContentLoaded', () => {
+    fetchLectures();
+    checkInternetConnection();
+    cleanupMemory();
+    
+    // إظهار رسالة ترحيبية
+    setTimeout(() => {
+        const chatMessages = document.getElementById('chat-messages');
+        chatMessages.innerHTML += `
+            <div class="message ai-message">
+                <p>مرحباً بك في نظام الملزمات الذكي!</p>
+                <p>لبدء الاستخدام، يرجى اختيار محاضرة من القائمة الجانبية.</p>
+                <p>ثم يمكنك طرح أي أسئلة عن محتوى المحاضرة وسأساعدك في فهمها.</p>
+            </div>
+        `;
+    }, 1000);
+    
+    // // إضافة مستمع لحدث زر الرجوع للمتصفح
+    // window.addEventListener('popstate', function(event) {
+    //     // منع السلوك الافتراضي للرجوع
+    //     event.preventDefault();
+        
+    //     // أو يمكن عرض تأكيد قبل الخروج
+    //     if (confirm('هل تريد الخروج من الصفحة؟ سيتم فقدان جميع المحادثات الحالية.')) {
+    //         history.back();
+    //     } else {
+    //         // إلغاء الرجوع وإضافة حالة جديدة للمنع من الخروج
+    //         history.pushState(null, document.title, window.location.href);
+    //     }
+    // });
+    
+//     // إضافة حالة أولية لمنع الخروج العرضي من الصفحة
+//     history.pushState(null, document.title, window.location.href);
+    
+//     // إضافة التحذير قبل إعادة تحميل أو إغلاق الصفحة
+//     window.addEventListener('beforeunload', function(event) {
+//         // إظهار تحذير عند محاولة إغلاق الصفحة
+//         if (conversationHistory.length > 0 || currentLectureText) {
+//             event.preventDefault();
+//             event.returnValue = 'هناك محادثة نشطة. هل أنت متأكد من رغبتك في المغادرة؟';
+//             return event.returnValue;
+//         }
+// });
+});
   </script>
 </body>
 </html>

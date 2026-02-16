@@ -3,6 +3,7 @@
 
 
 *{
+ 
   align-items: center;
   justify-content: center;
   font-family: "Cairo", sans-serif;
@@ -17,6 +18,7 @@ body {
   height: 100vh;
   margin: 0;
   direction: rtl;
+
 }
 
 .login-container {
@@ -101,6 +103,7 @@ body {
 
 button {
   width: 130px;
+  display: flex;
   
   background:linear-gradient(79deg, #2575fc, #212567);
   border: none;
@@ -109,6 +112,7 @@ button {
   font-size: 16px;
   cursor: pointer;
   transition: background 0.3s ease;
+
 }
 
 button:hover {
@@ -161,9 +165,10 @@ button:hover {
   align-content: center;
 }
 .divBtn{
-/* display: flex; */
+
 width: 100%;
- justify-items: center;
+justify-items: center;
+
 }
 .divBtn p{
   color: #0040ff;

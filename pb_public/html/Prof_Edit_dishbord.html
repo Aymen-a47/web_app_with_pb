@@ -35,6 +35,24 @@
                     <label for="pdf_lec">رفع ملف PDF:</label>
                     <input type="file" id="pdf_lec" name="pdf_lec" accept="application/pdf" required>
                 </div>
+                <div>
+                    <label for="attachments">الملفات المرفقة:</label>
+                    <div id="attachments-container">
+                        <div class="attachment-item">
+                            <input type="file" class="attachment-file" name="attachments[]">
+                            <button type="button" class="remove-attachment">حذف</button>
+                        </div>
+                    </div>
+                    <div class="attachment-controls">
+                        <button type="button" id="add-attachment">إضافة ملف مرفق</button>
+                        <div>
+                            <label for="auto-add-interval">إضافة ملف كل (ثانية):</label>
+                            <input type="number" id="auto-add-interval" min="1" value="5">
+                            <button type="button" id="start-auto-add">بدء الإضافة التلقائية</button>
+                            <button type="button" id="stop-auto-add" disabled>إيقاف الإضافة التلقائية</button>
+                        </div>
+                    </div>
+                </div>
                 <button type="submit">إضافة المحاضرة</button>
             </form>
         </div>
@@ -44,19 +62,25 @@
             <h2>تعديل المحاضرة</h2>
             <form id="editForm">
                 <div>
-                    <label for="editTitle">عنوان المحاضرة:</label>
+                    <label for="editTitle">العنوان:</label>
                     <input type="text" id="editTitle" name="editTitle" required>
                 </div>
                 <div>
-                    <label for="editDescription">وصف المحاضرة:</label>
-                    <textarea id="editDescription" name="editDescription" required></textarea>
+                    <label for="editDescription">الوصف:</label>
+                    <textarea id="editDescription" name="editDescription"></textarea>
                 </div>
                 <div>
-                    <label for="editPdfLec">رفع ملف PDF جديد:</label>
-                    <input type="file" id="editPdfLec" name="editPdfLec" accept="application/pdf">
+                    <label for="editPdfLec">ملف PDF:</label>
+                    <input type="file" id="editPdfLec" name="editPdfLec" accept=".pdf">
                 </div>
-                <button type="submit">حفظ التعديلات</button>
-                <button type="button" onclick="closeEditForm()">إلغاء</button>
+                <div id="currentAttachments" style="display: none;">
+                    <label>الملفات المرفقة الحالية:</label>
+                    <div id="currentAttachmentsList"></div>
+                </div>
+                <div>
+                    <button type="submit">حفظ التغييرات</button>
+                    <button type="button" onclick="closeEditForm()">إلغاء</button>
+                </div>
             </form>
         </div>
 
@@ -79,6 +103,7 @@
     <script> const pb = new PocketBase('http://127.0.0.1:8090'); </script>
     <script src="../js/ChackTokenProf.js"></script>
 
+    <script src="../js/attachments.js"></script>
     <script src="../js/fetchLectures.js"></script>
     <script src="../js/add_lect.js"></script>
     <script src="../js/update_lec.js"></script>

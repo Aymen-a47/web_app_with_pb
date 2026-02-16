@@ -94,8 +94,72 @@ h1, h2 {
     border-radius: 5px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     transition: all 0.3s ease;
+}
+
+.lecture-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+/* أنماط قائمة الملفات المرفقة */
+.attachments-list, #currentAttachments {
+    margin-top: 10px;
+    background-color: #f9f9f9;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    font-size: 0.9em;
+}
+
+.attachments-list h4, #currentAttachments label {
+    margin-bottom: 5px;
+    color: #333;
+    font-weight: bold;
+}
+
+.attachments-list ul, #currentAttachmentsList ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin: 5px 0 0 0;
+}
+
+.attachments-list li, #currentAttachmentsList li {
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    border-bottom: 1px solid #eee;
+}
+
+.attachments-list a, #currentAttachmentsList a {
+    color: #3A75E2;
+    text-decoration: none;
+    margin-right: 10px;
+    flex-grow: 1;
+    transition: color 0.3s ease;
+}
+
+.attachments-list a:hover, #currentAttachmentsList a:hover {
+    color: #20407C;
+    text-decoration: underline;
+}
+
+.delete-attachment {
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-size: 0.8em;
+    transition: background-color 0.3s;
+}
+
+.delete-attachment:hover {
+    background-color: #ff1a1a;
 }
 
 .lectures-list li:hover {
@@ -116,6 +180,71 @@ h1, h2 {
 
 .lectures-list li button:hover {
     background: linear-gradient(to left, #3A75E2, #20407C);
+}
+
+/* منطقة الملفات المرفقة */
+#attachments-container {
+    margin-top: 10px;
+}
+
+.attachment-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.attachment-file {
+    flex-grow: 1;
+}
+
+.remove-attachment {
+    background: linear-gradient(to left, #E74C3C, #C0392B) !important;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: background 0.3s ease;
+    width: auto !important;
+}
+
+.attachment-controls {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.attachment-controls > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+#add-attachment {
+    background: linear-gradient(to left, #2ECC71, #27AE60) !important;
+    width: auto !important;
+}
+
+#auto-add-interval {
+    width: 80px;
+}
+
+#start-auto-add {
+    background: linear-gradient(to left, #3498DB, #2980B9) !important;
+    width: auto !important;
+}
+
+#stop-auto-add {
+    background: linear-gradient(to left, #E74C3C, #C0392B) !important;
+    width: auto !important;
+}
+
+#stop-auto-add:disabled {
+    background: #ccc !important;
+    cursor: not-allowed;
 }
 
 /* منطقة عرض PDF */
